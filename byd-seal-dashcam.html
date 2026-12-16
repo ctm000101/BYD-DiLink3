@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYD Seal 2023 · 四鏡頭行車記錄 Agent</title>
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#121722; --panel2:#171e2b; --line:#26303f;
+    --txt:#e8edf5; --muted:#94a3b8; --accent:#00d1b2; --accent2:#3b82f6;
+    --warn:#f59e0b; --danger:#ef4444; --ok:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;
+       background:radial-gradient(1200px 600px at 80% -10%,#0f2b33 0%,var(--bg) 60%);
+       color:var(--txt);line-height:1.7;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:grid;place-items:center;font-weight:800;color:#04121a;font-size:19px}
+  h1{font-size:1.55rem;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:.9rem}
+  .badge{display:inline-flex;align-items:center;gap:7px;background:#0f2b24;color:var(--accent);
+         border:1px solid #1c4a3f;padding:7px 13px;border-radius:999px;font-size:.78rem;font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:30px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+        border-radius:14px;padding:16px}
+  .k{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+  .v{font-size:1.05rem;font-weight:700}
+  .v small{font-weight:400;color:var(--muted);font-size:.78rem}
+  nav{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:26px;padding-bottom:12px}
+  nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:9px 16px;
+             border-radius:9px;cursor:pointer;font-size:.9rem;font-family:inherit;transition:.2s}
+  nav button:hover{color:var(--txt);background:var(--panel2)}
+  nav button.active{background:#0f2b24;color:var(--accent);border-color:#1c4a3f;font-weight:600}
+  section{display:none;animation:fade .25s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{font-size:1.15rem;margin:26px 0 12px;display:flex;align-items:center;gap:9px}
+  h2:first-child{margin-top:0}
+  h2 .n{width:23px;height:23px;border-radius:7px;background:#0f2b24;color:var(--accent);
+        display:grid;place-items:center;font-size:.75rem;font-weight:700}
+  p{color:#c3cddb;margin-bottom:10px}
+  ul{list-style:none;margin:8px 0 14px}
+  li{padding-left:20px;position:relative;margin-bottom:7px;color:#c3cddb}
+  li:before{content:"";position:absolute;left:4px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .box{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+       border-radius:10px;padding:14px 18px;margin:14px 0;color:#bfe9e1;font-size:.92rem}
+  .box.warn{border-left-color:var(--warn);color:#f6dfb2;background:#1d1810}
+  .box.danger{border-left-color:var(--danger);color:#f7c3c3;background:#1e1213}
+  pre{background:#070a0f;border:1px solid var(--line);border-radius:11px;padding:16px;overflow:auto;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84rem;color:#c9e7df;margin:12px 0}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0a1017;padding:2px 6px;border-radius:5px;font-size:.85em;color:#8ee7d9}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.8px}
+  td:first-child{color:var(--muted)}
+  .ok{color:var(--ok);font-weight:600}
+  .maybe{color:var(--warn);font-weight:600}
+  .check{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
+         border-radius:11px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.18s}
+  .check:hover{border-color:#33415a;background:var(--panel2)}
+  .check.done{border-color:#1c4a3f;background:#0e211d}
+  .check input{appearance:none;width:20px;height:20px;border:2px solid #3b4a61;border-radius:6px;
+               flex:0 0 20px;margin-top:2px;cursor:pointer;position:relative;transition:.18s}
+  .check input:checked{background:var(--accent);border-color:var(--accent)}
+  .check input:checked:after{content:"✓";position:absolute;color:#04121a;font-size:13px;font-weight:800;
+               left:3px;top:-2px}
+  .check .t{font-weight:600;font-size:.93rem}
+  .check .d{color:var(--muted);font-size:.82rem;margin-top:2px}
+  .check.done .t{color:var(--accent)}
+  form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  select,input[type=number]{width:100%;background:#0a1017;border:1px solid #2d3a4d;color:var(--txt);
+      padding:10px 12px;border-radius:9px;font-family:inherit;font-size:.9rem;outline:none}
+  select:focus,input:focus{border-color:var(--accent)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button.act{background:linear-gradient(135deg,var(--accent),#00a896);color:#03120f;border:none;
+      padding:11px 20px;border-radius:9px;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;transition:.2s}
+  button.act:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  button.ghost{background:transparent;border:1px solid #33415a;color:var(--txt);
+      padding:11px 20px;border-radius:9px;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  #jsonOut{min-height:180px;white-space:pre}
+  .foot{margin-top:46px;padding-top:20px;border-top:1px solid var(--line);color:#5f6b7d;font-size:.78rem;
+        display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .foot a{color:var(--accent);text-decoration:none}
+  @media(max-width:600px){h1{font-size:1.25rem}.wrap{padding:22px 14px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">B</div>
+    <div>
+      <h1>BYD Seal 2023 · 四鏡頭行車記錄 Agent</h1>
+      <div class="sub">DiLink 3.0 · 13.1.33 · 前後左右同步錄影設定向導</div>
+    </div>
+  </div>
+  <div class="badge"><span class="dot"></span>DiLink 3.0 已確認</div>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="k">車輛</div><div class="v">BYD Seal <small>2023</small></div></div>
+  <div class="card"><div class="k">車機平台</div><div class="v">DiLink 3.0</div></div>
+  <div class="card"><div class="k">多媒體版本</div><div class="v">13.1.33</div></div>
+  <div class="card"><div class="k">建議儲存</div><div class="v">64GB <small>FAT32</small></div></div>
+</div>
+
+<nav>
+  <button class="active" data-tab="overview">概覽</button>
+  <button data-tab="checklist">安裝檢查</button>
+  <button data-tab="sdcard">SD 卡設定</button>
+  <button data-tab="config">Agent 設定生成</button>
+  <button data-tab="install">安裝步驟</button>
+  <button data-tab="faq">常見問題</button>
+</nav>
+
+<section id="overview" class="active">
+  <h2><span class="n">1</span>這個專案是甚麼</h2>
+  <p>這是一份自用的 BYD Seal 2023 四鏡頭行車記錄設定向導。目標是把原車 360° 環視的前、後、左、右鏡頭，變成類似一般行車記錄儀的自動錄影系統：上車自動錄、分段儲存、碰撞鎖定、可選停車監控。</p>
+
+  <div class="box warn">
+    <strong>重要前提：</strong>SD 卡只是儲存空間，不會令鏡頭自動錄影。你仍需要在 DiLink 3 車機安裝一個能讀取四路環視鏡頭並寫入 SD 卡的錄影 App。
+  </div>
+
+  <h2><span class="n">2</span>系統流程</h2>
+<pre>360° 四鏡頭（前 / 後 / 左 / 右）
+        │
+        ▼
+DiLink 3.0 車機 + 四鏡頭錄影 App
+        │
+        ▼
+同步編碼 → 分段 MP4 → 2×2 合成畫面
+        │
+        ▼
+64GB microSD（FAT32）
+        │
+        ▼
+車機回放 / 匯出至手機或 USB</pre>
+
+  <h2><span class="n">3</span>硬件與版本判定</h2>
+  <table>
+    <tr><th>項目</th><th>你的設定</th><th>狀態</th></tr>
+    <tr><td>車型</td><td>BYD Seal 2023</td><td class="ok">已確認</td></tr>
+    <tr><td>DiLink 平台</td><td>3.0（版本號 13 開頭）</td><td class="ok">符合第三方錄影方案要求</td></tr>
+    <tr><td>多媒體版本</td><td>13.1.33</td><td class="ok">已確認</td></tr>
+    <tr><td>Android 基礎</td><td>一般為 Android 10</td><td class="ok">支援 APK 安裝機會高</td></tr>
+    <tr><td>四鏡頭錄影</td><td>需安裝對應 App</td><td class="maybe">待實車測試</td></tr>
+    <tr><td>SD 卡</td><td>建議 64GB Class 10 / U1</td><td class="maybe">待購買及格式化</td></tr>
+  </table>
+
+  <h2><span class="n">4</span>安全與法律</h2>
+  <ul>
+    <li>錄影不得遮擋或干擾倒車影像、導航、駕駛輔助系統。</li>
+    <li>影片預設只存本機 SD 卡，不自動上傳雲端。</li>
+    <li>在香港公開分享影片前，應遮蔽車牌及路人面容，避免涉及個人資料問題。</li>
+    <li>停車監控會耗用 12V 電瓶；請設定低電量自動停止。</li>
+    <li>第三方 App 可能影響車機保養條款，安裝前請自行評估。</li>
+  </ul>
+
+  <div class="box">
+    本頁是靜態設定向導，不會收集任何資料；所有勾選狀態只儲存在你瀏覽器的 localStorage。
+  </div>
+</section>
+
+<section id="checklist">
+  <h2><span class="n">1</span>安裝前檢查清單</h2>
+  <p>逐項完成後勾選，重新整理頁面仍會保留進度。</p>
+
+  <label class="check"><input type="checkbox" data-key="c1"><span><span class="t">確認車機版本為 DiLink 3.0</span><span class="d">設定 → DiLink → 版本管理 → 多媒體詳情，版本號應為 13.x 或 15.x。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c2"><span><span class="t">確認車機允許安裝第三方 APK</span><span class="d">部分 DiLink 3 車機需開啟「允許安裝未知來源應用」。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c3"><span><span class="t">準備 64GB 高耐久 microSD 卡</span><span class="d">Class 10 / U1 以上，建議行車記錄儀專用高耐久卡。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c4"><span><span class="t">將 SD 卡格式化為 FAT32</span><span class="d">先在電腦備份，再用 FAT32 格式化；不要用 exFAT 或 NTFS。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c5"><span><span class="t">插入 SD 卡並確認車機辨識</span><span class="d">在車機檔案管理或儲存設定中確認可讀寫。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c6"><span><span class="t">安裝支援 BYD Seal / DiLink 3 的四鏡頭錄影 App</span><span class="d">只使用明確標示支援 Seal 及 DiLink 3 的版本。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c7"><span><span class="t">在 App 內將儲存位置設為 SD 卡</span><span class="d">避免存到車機內建空間，防止系統儲存不足。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c8"><span><span class="t">完成一次四鏡頭實車測試</span><span class="d">確認四路畫面同步、分段正常、拔卡可在電腦播放。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c9"><span><span class="t">測試碰撞鎖定與循環覆寫</span><span class="d">手動觸發緊急錄影，確認 EVENT 片段不被覆寫。</span></span></label>
+
+  <label class="check"><input type="checkbox" data-key="c10"><span><span class="t">設定停車監控與低電量保護</span><span class="d">如不使用停車監控，建議保持關閉以節省電瓶。</span></span></label>
+</section>
+
+<section id="sdcard">
+  <h2><span class="n">1</span>SD 卡規格</h2>
+  <table>
+    <tr><th>項目</th><th>建議</th></tr>
+    <tr><td>容量</td><td>64GB（32GB 亦可，但四路錄影會較快寫滿）</td></tr>
+    <tr><td>速度等級</td><td>Class 10 / U1 或以上</td></tr>
+    <tr><td>類型</td><td>High Endurance 行車記錄儀專用卡</td></tr>
+    <tr><td>檔案系統</td><td>FAT32</td></tr>
+    <tr><td>建議品牌系列</td><td>Samsung PRO Endurance、SanDisk High Endurance 等</td></tr>
+    <tr><td>避免</td><td>雜牌卡、慢速卡、擴容卡、二手狀態不明的卡</td></tr>
+  </table>
+
+  <h2><span class="n">2</span>格式化步驟（Windows）</h2>
+  <ul>
+    <li>把 SD 卡插入電腦讀卡器。</li>
+    <li>開啟「本機」，右鍵 SD 卡 → 格式化。</li>
+    <li>檔案系統選 <code>FAT32</code>；配置單位大小選預設。</li>
+    <li>勾選「快速格式化」→ 開始。</li>
+    <li>完成後安全移除，再插入車機。</li>
+  </ul>
+
+  <div class="box warn">
+    Windows 內建工具對 64GB 卡可能不提供 FAT32 選項。此時可使用可靠的 FAT32 格式化工具，或選用 32GB 卡。格式化前務必確認已備份卡內資料。
+  </div>
+
+  <h2><span class="n">3</span>建議資料夾結構</h2>
+<pre>SD_ROOT/
+├── BYD_DASH/
+│   ├── NORMAL/        ← 一般循環錄影片段
+│   ├── EVENT/         ← 碰撞 / 急煞鎖定片段
+│   ├── PARKING/       ← 停車監控片段
+│   └── LOG/           ← 健康檢查與錯誤紀錄
+└── DCIM/              ← 部分 App 預設輸出位置</pre>
+
+  <h2><span class="n">4</span>容量估算</h2>
+  <table>
+    <tr><th>情境</th><th>大約用量</th><th>64GB 可保留</th></tr>
+    <tr><td>單鏡頭 1080p</td><td>約 1.5–2 GB / 小時</td><td>約 30–40 小時</td></tr>
+    <tr><td>四鏡頭 1080p 獨立檔</td><td>約 6–8 GB / 小時</td><td>約 8–10 小時</td></tr>
+    <tr><td>四鏡頭 + 2×2 合成</td><td>約 8–10 GB / 小時</td><td>約 6–8 小時</td></tr>
+  </table>
+  <p>以上為估算，實際用量取決於解像度、帧率、編碼器及畫面複雜度。若每日通勤約 1–2 小時，64GB 一般可保留數天片段。</p>
+</section>
+
+<section id="config">
+  <h2><span class="n">1</span>產生你的 Agent 設定</h2>
+  <p>調整以下選項，然後下載 JSON 設定檔，放入 SD 卡或作為 App 設定參考。</p>
+
+  <form id="cfgForm" onsubmit="return false">
+    <div class="row">
+      <div>
+        <label>分段長度</label>
+        <select id="segment">
+          <option value="1">1 分鐘</option>
+          <option value="3" selected>3 分鐘（建議）</option>
+          <option value="5">5 分鐘</option>
+        </select>
+      </div>
+      <div>
+        <label>解像度</label>
+        <select id="res">
+          <option value="1080p" selected>1080p</option>
+          <option value="720p">720p（省空間）</option>
+          <option value="1440p">1440p（如支援）</option>
+        </select>
+      </div>
+      <div>
+        <label>帧率</label>
+        <select id="fps">
+          <option value="30" selected>30 fps</option>
+          <option value="25">25 fps</option>
+          <option value="60">60 fps（如支援）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>事件前保留（秒）</label>
+        <input type="number" id="pre" value="30" min="0" max="120">
+      </div>
+      <div>
+        <label>事件後保留（秒）</label>
+        <input type="number" id="post" value="30" min="0" max="120">
+      </div>
+      <div>
+        <label>低電量停止門檻（%）</label>
+        <input type="number" id="battery" value="20" min="5" max="50">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>停車監控</label>
+        <select id="parking">
+          <option value="false" selected>關閉（建議）</option>
+          <option value="true">開啟</option>
+        </select>
+      </div>
+      <div>
+        <label>合成畫面</label>
+        <select id="grid">
+          <option value="true" selected>輸出 2×2 合成</option>
+          <option value="false">只輸出獨立檔</option>
+        </select>
+      </div>
+      <div>
+        <label>碰撞自動鎖定</label>
+        <select id="event">
+          <option value="true" selected>開啟</option>
+          <option value="false">關閉</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="act" onclick="generate()">生成設定</button>
+      <button class="ghost" onclick="downloadCfg()">下載 JSON</button>
+      <button class="ghost" onclick="copyCfg()">複製 JSON</button>
+    </div>
+  </form>
+
+  <h2><span class="n">2</span>設定預覽</h2>
+  <pre id="jsonOut">按「生成設定」預覽 JSON。</pre>
+</section>
+
+<section id="install">
+  <h2><span class="n">1</span>安裝流程</h2>
+  <ul>
+    <li>在電腦把 APK 複製到 SD 卡根目錄或 <code>APK/</code> 資料夾。</li>
+    <li>把 SD 卡插入 Seal 車機對應卡槽。</li>
+    <li>在車機開啟檔案管理，找到 APK 並點擊安裝。</li>
+    <li>如被阻擋，到設定開啟「允許安裝未知來源應用」。 </li>
+    <li>安裝完成後開啟 App，授予儲存權限。</li>
+    <li>把儲存位置設為 SD 卡，建立 <code>BYD_DASH</code> 資料夾。</li>
+    <li>套用本頁生成的 JSON 設定（如 App 支援匯入）。</li>
+    <li>先靜止測試四路畫面，再短程行駛測試分段與鎖定。</li>
+  </ul>
+
+  <h2><span class="n">2</span>首次測試項目</h2>
+  <table>
+    <tr><th>測試</th><th>合格標準</th></tr>
+    <tr><td>四路畫面</td><td>前、後、左、右全部有影像，無黑屏或延遲</td></tr>
+    <tr><td>同步錄影</td><td>四條影片時間碼一致</td></tr>
+    <tr><td>分段</td><td>每段約 3 分鐘，檔案可正常播放</td></tr>
+    <tr><td>SD 寫入</td><td>拔卡後在電腦可讀取全部檔案</td></tr>
+    <tr><td>事件鎖定</td><td>緊急片段進入 EVENT，不被循環覆寫</td></tr>
+    <tr><td>重啟恢復</td><td>熄火再上電後自動繼續錄影</td></tr>
+    <tr><td>過熱</td><td>長時間錄影後無明顯卡頓或停止</td></tr>
+  </table>
+
+  <div class="box danger">
+    <strong>安全警告：</strong>切勿在行駛中操作車機安裝或設定 App。所有安裝、格式化及測試應在車輛靜止、安全的地方進行。
+  </div>
+
+  <h2><span class="n">3</span>建議 .gitignore</h2>
+<pre># 不要把私人影片或個人設定上傳
+*.mp4
+*.mov
+*.jpg
+*.png
+BYD_DASH/
+APK/*.apk
+config.local.json
+.DS_Store</pre>
+
+  <h2><span class="n">4</span>專案檔案建議</h2>
+<pre>byd-seal-dashcam/
+├── index.html          ← 本設定向導
+├── README.md           ← 專案說明
+├── config.example.json ← 設定範本
+├── docs/
+│   ├── sd-card.md
+│   ├── install.md
+│   └── troubleshooting.md
+└── .gitignore</pre>
+</section>
+
+<section id="faq">
+  <h2><span class="n">?</span>常見問題</h2>
+
+  <h2>插了 SD 卡為甚麼沒有自動錄影？</h2>
+  <p>因為 SD 卡只是儲存空間。BYD 原廠 360° 鏡頭主要用於泊車顯示，不會自動錄影；你必須在車機安裝能取得四路影像的錄影 App。</p>
+
+  <h2>13.1.33 是 DiLink 幾？</h2>
+  <p>版本號以 13 開頭，屬 DiLink 3.0，一般基於 Android 10。這比 DiLink 2.0 更有機會支援第三方四鏡頭錄影方案，但仍需確認 App 明確支援 Seal 2023。</p>
+
+  <h2>32GB 卡夠用嗎？</h2>
+  <p>夠用，但四路錄影寫入量大，32GB 會很快循環覆寫。若只錄前方或 720p，32GB 可接受；若要四鏡頭 1080p，建議 64GB 或以上。</p>
+
+  <h2>為甚麼一定要 FAT32？</h2>
+  <p>多數車機及行車記錄 App 對 FAT32 兼容性最好。exFAT 或 NTFS 可能無法辨識或無法寫入。64GB 卡在 Windows 可能需第三方工具格式化為 FAT32。</p>
+
+  <h2>停車監控會不會耗乾電瓶？</h2>
+  <p>會持續耗電。建議保持關閉，或設定低電量門檻（例如 20%）自動停止，並定期長途行駛補充電瓶。</p>
+
+  <h2>可以當作事故證據嗎？</h2>
+  <p>環視鏡頭的解析度、低光表現及可靠性不一定達到專用行車記錄儀水平。若需要高品質證據，建議加裝前後專用行車記錄儀。</p>
+
+  <h2>為甚麼不直接生成 APK？</h2>
+  <p>BYD 四路環視鏡頭的影像流及權限並非公開標準 Android API，需要針對 DiLink 3 私有接口開發及實車測試。本專案提供設定向導與規格，實際錄影需使用已支援 Seal 的 App 或自行開發。</p>
+</section>
+
+<div class="foot">
+  <div>BYD Seal 2023 · DiLink 3.0 · 自用開源設定向導</div>
+  <div>靜態頁面 · 無追蹤 · 資料只存於本機</div>
+</div>
+</div>
+
+<script>
+const tabs=document.querySelectorAll('nav button');
+const secs=document.querySelectorAll('section');
+tabs.forEach(b=>b.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active'));
+  secs.forEach(s=>s.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+document.querySelectorAll('.check input').forEach(cb=>{
+  const key='byd_seal_'+cb.dataset.key;
+  if(localStorage.getItem(key)==='1'){cb.checked=true;cb.closest('.check').classList.add('done');}
+  cb.addEventListener('change',()=>{
+    localStorage.setItem(key,cb.checked?'1':'0');
+    cb.closest('.check').classList.toggle('done',cb.checked);
+  });
+});
+
+let currentCfg=null;
+function generate(){
+  const g=id=>document.getElementById(id).value;
+  currentCfg={
+    agent:"BYD Seal 2023 四鏡頭行車記錄 Agent",
+    vehicle:{model:"BYD Seal",year:2023,dilink:"3.0",media_version:"13.1.33"},
+    storage:{type:"microSD",recommended_capacity_gb:64,filesystem:"FAT32",root:"/BYD_DASH"},
+    recording:{
+      cameras:["front","rear","left","right"],
+      segment_minutes:Number(g('segment')),
+      resolution:g('res'),
+      fps:Number(g('fps')),
+      codec:"H.264",
+      composite_grid:g('grid')==='true',
+      filename:"SEAL4CAM_{YYYYMMDD}_{HHMMSS}_{camera}.mp4"
+    },
+    event:{
+      enabled:g('event')==='true',
+      triggers:["collision","hard_braking","sos","manual"],
+      pre_seconds:Number(g('pre')),
+      post_seconds:Number(g('post')),
+      folder:"/BYD_DASH/EVENT",
+      protected_from_overwrite:true
+    },
+    parking:{
+      enabled:g('parking')==='true',
+      triggers:["vibration","motion","person_approach"],
+      max_clip_minutes:5,
+      battery_cutoff_percent:Number(g('battery'))
+    },
+    storage_policy:{
+      loop_recording:true,
+      low_space_warning_gb:5,
+      cloud_upload:false,
+      export:["phone","usb","nas"]
+    },
+    safety:{
+      do_not_disturb_driving:true,
+      health_check_on_start:true,
+      stop_on_overheat:true,
+      stop_on_camera_offline:true
+    }
+  };
+  document.getElementById('jsonOut').textContent=JSON.stringify(currentCfg,null,2);
+}
+function downloadCfg(){
+  if(!currentCfg) generate();
+  const blob=new Blob([JSON.stringify(currentCfg,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='byd-seal-dashcam-config.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function copyCfg(){
+  if(!currentCfg) generate();
+  navigator.clipboard.writeText(JSON.stringify(currentCfg,null,2)).then(()=>{
+    alert('設定已複製到剪貼簿');
+  }).catch(()=>alert('複製失敗，請手動選取 JSON。'));
+}
+generate();
+</script>
+</body>
+</html>
